@@ -6,10 +6,6 @@ trigger:
       - qa
       - dev
 
-  paths:
-    include:
-      - AKS-build/*
-
 parameters:
 - name: environment
   displayName: Target Environment (Manual Override)
@@ -22,23 +18,22 @@ parameters:
   - prod
 
 variables:
-  - group: Subscription
+  vmImageName: 'ubuntu-latest'
+  azureServiceConnection: 'Azure subscription 1(525c7c1f-f5e9-4bf4-8d7a-5b7a06889a12)'
+  
+  ${{ if eq(variables['Build.SourceBranchName'], 'main') }}:
+    envName: 'prod'
+  ${{ if eq(variables['Build.SourceBranchName'], 'stage') }}:
+    envName: 'stage'
+  ${{ if eq(variables['Build.SourceBranchName'], 'qa') }}:
+    envName: 'qa'
+  ${{ if eq(variables['Build.SourceBranchName'], 'dev') }}:
+    envName: 'dev'
+  ${{ if not(in(variables['Build.SourceBranchName'], 'main', 'stage', 'qa', 'dev')) }}:
+    envName: ${{ parameters.environment }}
 
-  - name: vmImageName
-    value: 'ubuntu-latest'
-
-  - name: envName
-    ${{ if eq(variables['Build.SourceBranchName'], 'main') }}:
-      value: 'prod'
-    ${{ if eq(variables['Build.SourceBranchName'], 'stage') }}:
-      value: 'stage'
-    ${{ if eq(variables['Build.SourceBranchName'], 'qa') }}:
-      value: 'qa'
-    ${{ if eq(variables['Build.SourceBranchName'], 'dev') }}:
-      value: 'dev'
-    ${{ if not(in(variables['Build.SourceBranchName'], 'main', 'stage', 'qa', 'dev')) }}:
-      value: ${{ parameters.environment }}
-
+  tfVars: '-var-file=environments/$(envName)/terraform.tfvars'
+  extraVars: '-var="subscription_id=$(SUB_ID)"'
 
 pool:
   vmImage: $(vmImageName)
@@ -58,21 +53,20 @@ stages:
       inputs:
         provider: 'azurerm'
         command: 'init'
-        workingDirectory: '$(workingDirectory)'
-        backendServiceArm: 'Subscription'
+        backendServiceArm: $(azureServiceConnection)
         backendAzureRmResourceGroupName: 'terraform-deploy'
         backendAzureRmStorageAccountName: 'terraformsflg'
-        backendAzureRmContainerName: 'tf-aks-build-prod'
-        backendAzureRmKey: '$(envName).terraform.tfstate'
+        backendAzureRmContainerName: 'tf-aks-build'
+        backendAzureRmKey: '$(envName).terraform.tfstate' 
+        backendAzureRmUseAzureAd: true
 
     - task: TerraformTask@5
       displayName: 'Plan'
       inputs:
         provider: 'azurerm'
         command: 'plan'
-        workingDirectory: '$(workingDirectory)'
-        commandOptions: '-var-file=environments/$(envName)/terraform.tfvars'
-        environmentServiceNameAzureRM: 'Subscription'
+        commandOptions: '$(tfVars) $(extraVars)'
+        environmentServiceNameAzureRM: $(azureServiceConnection)
 
 - stage: Apply
   displayName: Apply - $(envName)
@@ -80,7 +74,7 @@ stages:
   condition: succeeded()
   jobs:
   - deployment: Terraform_Apply
-    environment: '$(envName)'
+    environment: '$(envName)' 
     strategy:
       runOnce:
         deploy:
@@ -96,18 +90,17 @@ stages:
             inputs:
               provider: 'azurerm'
               command: 'init'
-              workingDirectory: '$(workingDirectory)'
-              backendServiceArm: 'Subscription'
+              backendServiceArm: $(azureServiceConnection)
               backendAzureRmResourceGroupName: 'terraform-deploy'
               backendAzureRmStorageAccountName: 'terraformsflg'
-              backendAzureRmContainerName: 'tf-aks-build-prod'
-              backendAzureRmKey: '$(envName).terraform.tfstate'
+              backendAzureRmContainerName: 'tf-aks-build'
+              backendAzureRmKey: '$(envName).terraform.tfstate' 
+              backendAzureRmUseAzureAd: true
           
           - task: TerraformTask@5
             displayName: 'Apply'
             inputs:
               provider: 'azurerm'
               command: 'apply'
-              workingDirectory: '$(workingDirectory)'
-              commandOptions: '-var-file=environments/$(envName)/terraform.tfvars'
-              environmentServiceNameAzureRM: 'Subscription'
+              commandOptions: '$(tfVars) $(extraVars) -auto-approve'
+              environmentServiceNameAzureRM: $(azureServiceConnection)
