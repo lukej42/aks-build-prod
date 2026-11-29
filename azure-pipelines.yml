@@ -53,12 +53,11 @@ stages:
       inputs:
         provider: 'azurerm'
         command: 'init'
-        backendServiceArm: $(azureServiceConnection)
+        backendServiceArm: 'Azure'
         backendAzureRmResourceGroupName: 'terraform-deploy'
         backendAzureRmStorageAccountName: 'terraformsflg'
         backendAzureRmContainerName: 'tf-aks-build-prod'
-        backendAzureRmKey: '$(envName).terraform.tfstate' 
-        backendAzureRmUseAzureAd: true
+        backendAzureRmKey: '$(envName).terraform.tfstate'
 
     - task: TerraformTask@5
       displayName: 'Plan'
@@ -66,7 +65,7 @@ stages:
         provider: 'azurerm'
         command: 'plan'
         commandOptions: '$(tfVars) $(extraVars)'
-        environmentServiceNameAzureRM: $(azureServiceConnection)
+        environmentServiceNameAzureRM: 'Azure'
 
 - stage: Apply
   displayName: Apply - $(envName)
@@ -90,12 +89,11 @@ stages:
             inputs:
               provider: 'azurerm'
               command: 'init'
-              backendServiceArm: $(azureServiceConnection)
+              backendServiceArm: 'Azure'
               backendAzureRmResourceGroupName: 'terraform-deploy'
               backendAzureRmStorageAccountName: 'terraformsflg'
               backendAzureRmContainerName: 'tf-aks-build-prod'
-              backendAzureRmKey: '$(envName).terraform.tfstate' 
-              backendAzureRmUseAzureAd: true
+              backendAzureRmKey: '$(envName).terraform.tfstate'
           
           - task: TerraformTask@5
             displayName: 'Apply'
@@ -103,4 +101,4 @@ stages:
               provider: 'azurerm'
               command: 'apply'
               commandOptions: '$(tfVars) $(extraVars) -auto-approve'
-              environmentServiceNameAzureRM: $(azureServiceConnection)
+              environmentServiceNameAzureRM: 'Azure'
