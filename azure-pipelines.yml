@@ -39,8 +39,6 @@ variables:
     ${{ if not(in(variables['Build.SourceBranchName'], 'main', 'stage', 'qa', 'dev')) }}:
       value: ${{ parameters.environment }}
 
-  - name: workingDirectory
-    value: '$(Build.SourcesDirectory)/AKS-build'
 
 pool:
   vmImage: $(vmImageName)
@@ -64,7 +62,7 @@ stages:
         backendServiceArm: 'Subscription'
         backendAzureRmResourceGroupName: 'terraform-deploy'
         backendAzureRmStorageAccountName: 'terraformsflg'
-        backendAzureRmContainerName: 'aks-build'
+        backendAzureRmContainerName: 'tf-aks-build-prod'
         backendAzureRmKey: '$(envName).terraform.tfstate'
 
     - task: TerraformTask@5
@@ -102,7 +100,7 @@ stages:
               backendServiceArm: 'Subscription'
               backendAzureRmResourceGroupName: 'terraform-deploy'
               backendAzureRmStorageAccountName: 'terraformsflg'
-              backendAzureRmContainerName: 'aks-build'
+              backendAzureRmContainerName: 'tf-aks-build-prod'
               backendAzureRmKey: '$(envName).terraform.tfstate'
           
           - task: TerraformTask@5
