@@ -56,7 +56,7 @@ stages:
         backendServiceArm: $(azureServiceConnection)
         backendAzureRmResourceGroupName: 'terraform-deploy'
         backendAzureRmStorageAccountName: 'terraformsflg'
-        backendAzureRmContainerName: 'tf-aks-build'
+        backendAzureRmContainerName: 'tf-aks-build-prod'
         backendAzureRmKey: '$(envName).terraform.tfstate' 
         backendAzureRmUseAzureAd: true
 
@@ -93,7 +93,7 @@ stages:
               backendServiceArm: $(azureServiceConnection)
               backendAzureRmResourceGroupName: 'terraform-deploy'
               backendAzureRmStorageAccountName: 'terraformsflg'
-              backendAzureRmContainerName: 'tf-aks-build'
+              backendAzureRmContainerName: 'tf-aks-build-prod'
               backendAzureRmKey: '$(envName).terraform.tfstate' 
               backendAzureRmUseAzureAd: true
           
