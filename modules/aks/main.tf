@@ -19,6 +19,10 @@ resource "azurerm_kubernetes_cluster" "aks" {
     network_plugin    = "azure"
     load_balancer_sku = "standard"
   }
+  key_vault_secrets_provider {
+    secret_rotation_enabled = true
+    secret_rotation_interval = "2h"
+  }
 }
 
 # Optional: output kubelet identity for ACR role assignment
