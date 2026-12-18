@@ -18,14 +18,14 @@ provider "azurerm" {
   subscription_id = var.subscription_id
   } 
 
-#module "azurerm_key_vault" {
-#  source = "./modules/keyvault"
-#  keyvaultname                = var.keyvaultname
-#  location                    = var.location
-#  resource_group_name         = var.resource_group_name
-#  tenant_id                   = var.tenant_id
-#  spobject_id                 = var.spobject_id
-#}
+module "azurerm_key_vault" {
+  source = "./modules/keyvault"
+  keyvaultname                = var.keyvaultname
+  location                    = var.location
+  resource_group_name         = var.resource_group_name
+  tenant_id                   = var.tenant_id
+  spobject_id                 = var.spobject_id
+}
 
 module "aks" {
   source = "./modules/aks"

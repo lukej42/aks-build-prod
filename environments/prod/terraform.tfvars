@@ -1,6 +1,6 @@
 subscription_id = "525c7c1f-f5e9-4bf4-8d7a-5b7a06889a12"
-tenant_id = "<tenant id>"
-spobject_id = "<spobject id>"
+tenant_id = "b38a3c51-d056-4b51-90d0-6027238fb894"
+spobject_id = "335b8e69-076d-425a-9bf3-7675d41dd02e"
 storage_account_name     = "prodstorageacct1992"
 location                 = "uksouth"
 resource_group_name      = "terraform-prod"
